@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How computers connect</title>
+<meta name="claude:search" content="An interactive explorer of six network topologies: bus, ring, star, tree, mesh and hybrid. Send animated data packets between computers, cut cables, break switches and run a stress test to see which designs survive. Includes a cable-cost comparison and a short quiz. Styled like a clean scientific diagram plate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ecf2);--mute:light-dark(#5a6170,#9aa3b2);--line:light-dark(#d5dae2,#2a313c);--red:light-dark(#c1121f,#ff5864);--blue:light-dark(#0b4f8a,#64aef0);--wash:light-dark(#f2f5f9,#161b23);--soft:light-dark(#e4edf6,#1b2633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.on{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:34px 0 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{color:var(--mute);margin:10px 0 0;max-width:62ch;font-size:17px}
+</style>
+<header><div class="wrap">
+<h1>How computers connect</h1>
+<p>Six ways to wire a network. Send messages, cut cables, break switches, and see which designs survive.</p>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 0 14px}
+.tabs button{flex:none;font-size:16px}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;padding-bottom:30px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.fig{border:1px solid var(--line);border-radius:12px;background:var(--wash);overflow:hidden}
+svg#net{display:block;width:100%;height:auto;touch-action:manipulation}
+.e{stroke:var(--blue);stroke-width:2.2;opacity:.55;transition:stroke .2s,opacity .2s}
+.e.bb{stroke:var(--ink);stroke-width:6;opacity:.85}
+.e.lit{stroke:var(--red);opacity:1}
+.e.cut{stroke:var(--mute);stroke-dasharray:5 6;opacity:.6}
+.gap{stroke:var(--wash);stroke-width:2}
+.hit{stroke:transparent;stroke-width:18;cursor:pointer}
+.breaking .hit:hover+.e,.breaking .hit:hover{stroke:var(--red);opacity:.35}
+.pc rect.scr{fill:var(--bg);stroke:var(--blue);stroke-width:1.6}
+.pc rect.st{fill:var(--blue)}
+.pc text,.sw text{font:600 12px Literata,Georgia,serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pc,.sw{cursor:pointer}
+.pc.sel rect.scr{fill:var(--red);stroke:var(--red)}.pc.sel text{fill:#fff}
+.sw rect.box{fill:var(--soft);stroke:var(--ink);stroke-width:1.4}
+.sw circle{fill:var(--blue)}
+.dead rect.scr,.dead rect.box{fill:var(--wash);stroke:var(--mute);stroke-dasharray:3 3}.dead text{fill:var(--mute)}.dead rect.st,.dead circle{fill:var(--mute)}
+.xm{stroke:var(--red);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.hear rect.scr{animation:hear .7s ease-out}
+@keyframes hear{0%{stroke-width:6;stroke:var(--red)}100%{stroke-width:1.6}}
+.boom{fill:none;stroke:var(--red);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:boom .8s ease-out forwards}
+@keyframes boom{from{transform:scale(.4);opacity:1}to{transform:scale(3.2);opacity:0}}
+.boomt{font:600 14px Literata,Georgia,serif;fill:var(--red);text-anchor:middle;animation:fade 1.4s ease-out forwards}
+@keyframes fade{0%,60%{opacity:1}100%{opacity:0}}
+.pkt{fill:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-top:1px solid var(--line);background:var(--bg)}
+.bar .sp{flex:1}
+.cnt{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)}
+.cnt button{width:44px;padding:0;font-size:20px}
+.msg{padding:12px 14px;border-top:1px solid var(--line);background:var(--bg);min-height:52px;font-size:16px}
+.msg b{color:var(--red);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.stats div{background:var(--bg);padding:10px 14px}
+.stats span{display:block;font-size:13px;color:var(--mute)}
+.stats strong{font-size:26px;font-weight:600;line-height:1.2}
+.stats .good{color:var(--blue)}.stats .bad{color:var(--red)}
+.side h2{font-size:clamp(30px,4vw,44px);color:var(--blue)}
+.side .meta{font-style:italic;font-size:18px;margin:8px 0 16px}
+.side h3{font-size:15px;margin:18px 0 6px;color:var(--mute);font-weight:600}
+.side p{margin:0}
+.side ul{margin:0;padding-left:20px}
+.side li{margin:3px 0}
+.side .bad li::marker{color:var(--red)}.side .good li::marker{color:var(--blue)}
+.try{margin-top:20px;padding:12px 14px;border-left:3px solid var(--red);background:var(--wash)}
+</style>
+<div class="wrap">
+<nav class="tabs" id="tabs" aria-label="Topologies"></nav>
+<div class="main">
+<section>
+<div class="fig">
+<svg id="net" viewBox="0 0 800 520" role="img" aria-label="Network diagram"><g id="eg"></g><g id="hg"></g><g id="ng"></g><g id="pg"></g><g id="fx"></g></svg>
+<div class="bar">
+<button id="mSend" class="on">Send a message</button>
+<button id="mBreak">Break things</button>
+<button id="bTraffic" class="on">Live traffic</button>
+<button id="bDual" hidden>Dual ring: off</button>
+<span class="sp"></span>
+<span class="cnt">Computers <button id="minus" aria-label="Remove a computer">−</button><strong id="nOut">6</strong><button id="plus" aria-label="Add a computer">+</button></span>
+</div>
+<div class="bar">
+<button id="bStress">Run stress test</button>
+<button id="bRepair">Repair everything</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="stats">
+<div><span>Cables</span><strong id="sCab">0</strong></div>
+<div><span>Conversations possible</span><strong id="sPct">100%</strong></div>
+<div><span>Last message</span><strong id="sHop">–</strong></div>
+</div>
+</div>
+</section>
+<aside class="side" id="side"></aside>
+</div>
+</div>
+
+<style>
+.band{background:var(--wash);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:34px 0}
+.band h2{font-size:clamp(26px,3.6vw,38px)}
+.band .lead{color:var(--mute);margin:8px 0 18px;max-width:64ch}
+.sl{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:16px}
+.sl input{flex:1;max-width:420px;accent-color:var(--red);height:44px}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr) 70px;gap:12px;align-items:center;margin:8px 0}
+.row .tr{height:22px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.row .fl{height:100%;background:var(--blue);transition:width .3s}
+.row.mesh .fl{background:var(--red)}
+.row b{font-weight:600;text-align:right;font-size:18px}
+</style>
+<section class="band"><div class="wrap">
+<h2>Mesh gets expensive fast</h2>
+<p class="lead">Drag the slider to add computers. Most designs need about one cable per computer, but a full mesh needs a cable between every pair.</p>
+<div class="sl"><label for="cmpN">Computers</label><input id="cmpN" type="range" min="2" max="40" step="1" value="10"><strong id="cmpOut">10</strong></div>
+<div id="bars"></div>
+</div></section>
+
+<style>
+.quiz{padding:34px 0 50px}
+.quiz h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:6px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:18px}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px}
+.q p{margin:0 0 10px;font-weight:600}
+.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px}
+.q button.right{border-color:var(--blue);background:var(--soft)}
+.q button.wrong{border-color:var(--red);color:var(--red)}
+.q .ex{font-size:15px;color:var(--mute);margin-top:8px;min-height:1em}
+</style>
+<section class="quiz"><div class="wrap">
+<h2>Check yourself</h2>
+<p style="color:var(--mute);margin:0">Four quick questions. Tap an answer.</p>
+<div class="qs" id="quiz"></div>
+</div></section>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const ORDER=['bus','ring','star','tree','mesh','hybrid'];
+const INFO={
+bus:{name:'Bus',meta:'One shared cable, like a single street every house sits on.',how:'A message travels along the whole cable in both directions. Every computer hears it, but only the one it is addressed to keeps it. Terminators at each end soak up the signal so it does not echo back.',good:['Cheapest: one main cable','Easy to clip on a new computer','Simple to understand'],bad:['Only one computer can talk at a time','Two at once collide and both messages are lost','A break in the main cable takes everyone down'],used:'Early Ethernet over coaxial cable, in the 1980s and 90s.',try:'Leave live traffic on and watch for collisions. Then switch to Break things and cut the thick backbone.',f:n=>`${n} drop cables + 1 backbone`},
+ring:{name:'Ring',meta:'Every computer holds hands with two neighbours, forming a circle.',how:'Messages travel one way around the circle, passing through each computer until they reach the right one. A token works like a talking stick: only the holder may send, so there are no collisions.',good:['No collisions: everyone takes turns','Fair and predictable under heavy traffic','Simple wiring'],bad:['Messages may pass through many computers','One broken link or computer stops the whole ring','Adding a computer means opening the circle'],used:'Token Ring and FDDI networks, and some city fibre networks today.',try:'Cut one cable and try a message. Then turn on Dual ring and cut again.',f:n=>`${n} cables, one per neighbour pair`},
+star:{name:'Star',meta:'Every computer has its own cable to one central box.',how:'A message goes from the sender to the switch, and the switch passes it straight to the receiver. It is always two hops, whoever is talking.',good:['One broken cable only affects one computer','Easy to add or remove devices','Faults are easy to find'],bad:['The centre is a single point of failure','Needs more cable than a bus','The switch costs money'],used:'Almost every home and office. Your Wi-Fi router is the centre of a star.',try:'Cut one cable and see who is affected. Then break the switch itself.',f:n=>`${n} cables, one per computer`},
+tree:{name:'Tree',meta:'Stars stacked in levels, like a family tree.',how:'A message climbs only as high as it needs to. Neighbours on the same branch talk through their own switch, while far-apart computers go up to the root and back down.',good:['Grows neatly: one branch per floor or department','A problem stays inside its branch','Easy to manage'],bad:['Higher links matter more than lower ones','If the root fails, branches cannot talk','Needs more planning and setup'],used:'University campuses and large offices: core switch, building switch, floor switch.',try:'Send P1 a message to the far side. Then break one branch switch, and then the root.',f:n=>`${n} to computers + ${Math.max(2,Math.ceil(n/3))} up to the root`},
+mesh:{name:'Mesh',meta:'Every computer has a direct cable to every other computer.',how:'Messages go straight from sender to receiver. If that cable breaks, the message takes a detour through someone else.',good:['Extremely reliable: survives many failures','Fast: no middleman','Private: traffic does not pass strangers'],bad:['Cable count explodes: n(n−1)/2','Every computer needs many ports','Expensive and messy to wire'],used:'Internet backbone routers, data centres and mesh Wi-Fi.',try:'Run the stress test. Then add computers and watch the cable count jump.',f:n=>`n(n−1)/2 = ${n*(n-1)/2}`},
+hybrid:{name:'Hybrid',meta:'Different topologies joined so each covers the other’s weaknesses.',how:'Inside each group it acts like a star. The three switches are joined in a ring, so if one link between groups breaks, traffic simply goes the other way round.',good:['Strong where it matters, cheap elsewhere','Scales to real organisations','Backup paths between groups'],bad:['Harder to design','Harder to troubleshoot','Usually costs more'],used:'Basically every real company and internet provider.',try:'Cut one link between switches and send a message across. Then cut a second.',f:n=>`${n} to computers + 3 between switches`}};
+
+let topo='bus',n=6,G,cut=new Set(),dead=new Set(),mode='send',sel=null,dual=false,traffic=true,pk=[],lit={},stress=false,nodeEl={};
+const K=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+const circ=(cx,cy,r,i,m)=>{const a=-Math.PI/2+i*2*Math.PI/m;return{x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}};
+const GEN={
+bus(n){const N={T0:{x:40,y:260,k:'term'},T1:{x:760,y:260,k:'term'}},E=[];let p='T0';for(let i=0;i<n;i++){const x=70+(i+.5)*660/n;N['t'+i]={x,y:260,k:'tap'};E.push([p,'t'+i,'bb']);p='t'+i;N['d'+i]={x,y:i%2?395:125,k:'pc'};E.push(['t'+i,'d'+i])}E.push([p,'T1','bb']);return{N,E}},
+ring(n){const N={},E=[];for(let i=0;i<n;i++){N['d'+i]={...circ(400,260,190,i,n),k:'pc'};E.push(['d'+i,'d'+((i+1)%n)])}return{N,E}},
+star(n){const N={S:{x:400,y:260,k:'sw',label:'Switch'}},E=[];for(let i=0;i<n;i++){N['d'+i]={...circ(400,260,200,i,n),k:'pc'};E.push(['S','d'+i])}return{N,E}},
+tree(n){const k=Math.max(2,Math.ceil(n/3)),N={R:{x:400,y:70,k:'sw',label:'Root'}},E=[];for(let j=0;j<k;j++){N['s'+j]={x:70+(j+.5)*660/k,y:225,k:'sw',label:'Switch'};E.push(['R','s'+j])}for(let i=0;i<n;i++){N['d'+i]={x:70+(i+.5)*660/n,y:410,k:'pc'};E.push(['s'+Math.floor(i*k/n),'d'+i])}return{N,E}},
+mesh(n){const N={},E=[];for(let i=0;i<n;i++){N['d'+i]={...circ(400,265,200,i,n),k:'pc'};for(let j=0;j<i;j++)E.push(['d'+j,'d'+i])}return{N,E}},
+hybrid(n){const S=[['A',220,330],['B',400,165],['C',580,330]],N={},E=[['A','B'],['B','C'],['C','A']];S.forEach(([id,x,y])=>N[id]={x,y,k:'sw',label:'Switch'});const g=[[],[],[]];for(let i=0;i<n;i++)g[i%3].push(i);g.forEach((grp,j)=>{const[id,x,y]=S[j],b=Math.atan2(y-275,x-400);grp.forEach((i,q)=>{const a=b+(grp.length>1?(q/(grp.length-1)-.5)*2.2:0);N['d'+i]={x:x+120*Math.cos(a),y:y+120*Math.sin(a),k:'pc'};E.push([id,'d'+i])})});return{N,E}}};
+
+const devs=()=>Object.keys(G.N).filter(id=>G.N[id].k==='pc');
+const nm=id=>{const N=G.N[id];return N.k==='pc'?'P'+(+id.slice(1)+1):N.label||''};
+const busDown=c=>topo==='bus'&&G.E.some(e=>e[2]==='bb'&&c.has(K(e[0],e[1])));
+const ringDown=(c,d)=>topo==='ring'&&!dual&&(c.size>0||d.size>0);
+function adjOf(c,d){const a={};G.E.forEach(([x,y])=>{if(c.has(K(x,y))||d.has(x)||d.has(y))return;(a[x]??=[]).push(y);(a[y]??=[]).push(x)});return a}
+function pct(c=cut,d=dead){const D=devs(),tot=D.length*(D.length-1)/2;if(busDown(c)||ringDown(c,d))return 0;const a=adjOf(c,d),seen=new Set();let ok=0;
+ for(const s of D){if(seen.has(s)||d.has(s))continue;let cnt=0;const q=[s];seen.add(s);while(q.length){const u=q.shift();if(G.N[u].k==='pc')cnt++;for(const v of a[u]||[])if(!seen.has(v)){seen.add(v);q.push(v)}}ok+=cnt*(cnt-1)/2}
+ return tot?ok/tot:1}
+function route(s,t){if(dead.has(s)||dead.has(t)||busDown(cut)||ringDown(cut,dead))return null;
+ if(topo==='ring'&&!dual){const p=[];let i=+s.slice(1);for(;;){p.push('d'+i);if('d'+i===t)break;i=(i+1)%n}return p}
+ const a=adjOf(cut,dead),prev={[s]:null},q=[s];while(q.length){const u=q.shift();if(u===t)break;for(const v of a[u]||[])if(!(v in prev)){prev[v]=u;q.push(v)}}
+ if(!(t in prev))return null;const p=[];for(let u=t;u!==null;u=prev[u])p.unshift(u);return p}
+
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+function draw(){const eg=$('eg'),hg=$('hg'),ng=$('ng');eg.innerHTML=hg.innerHTML=ng.innerHTML='';nodeEl={};
+ $('net').classList.toggle('breaking',mode==='break');
+ G.E.forEach(([a,b,t])=>{const A=G.N[a],B=G.N[b],k=K(a,b),c=cut.has(k);
+  el('line',{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:'e'+(t?' bb':'')+(c?' cut':'')+(lit[k]?' lit':''),'data-k':k},eg);
+  if(topo==='ring'&&dual&&!c){eg.lastChild.style.strokeWidth=7;el('line',{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:'gap'},eg)}
+  if(c){const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;el('path',{d:`M${mx-7} ${my-7}L${mx+7} ${my+7}M${mx+7} ${my-7}L${mx-7} ${my+7}`,class:'xm'},eg)}
+  const h=el('line',{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:'hit'},hg);h.addEventListener('click',()=>edgeClick(k))});
+ for(const id in G.N){const N=G.N[id];
+  if(N.k==='term'){el('rect',{x:N.x-6,y:N.y-14,width:12,height:28,rx:2,fill:'currentColor'},ng);continue}
+  if(N.k==='tap'){el('circle',{cx:N.x,cy:N.y,r:4,fill:'currentColor'},ng);continue}
+  const g=el('g',{transform:`translate(${N.x} ${N.y})`,class:N.k+(dead.has(id)?' dead':'')+(sel===id?' sel':''),tabindex:0,role:'button','aria-label':nm(id)},ng);
+  if(N.k==='pc'){el('rect',{class:'scr',x:-22,y:-17,width:44,height:28,rx:4},g);el('rect',{class:'st',x:-8,y:13,width:16,height:4,rx:1},g);el('text',{y:-3},g).textContent=nm(id)}
+  else{el('rect',{class:'box',x:-36,y:-17,width:72,height:34,rx:6},g);el('text',{y:-4},g).textContent=N.label;for(let p=0;p<5;p++)el('circle',{cx:-16+p*8,cy:9,r:2},g)}
+  if(dead.has(id))el('path',{d:'M-14 -14L14 14M14 -14L-14 14',class:'xm'},g);
+  g.addEventListener('click',()=>nodeClick(id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nodeClick(id)}});
+  nodeEl[id]=g}
+ stats()}
+function stats(){$('sCab').textContent=G.E.length;const p=Math.round(pct()*100);$('sPct').textContent=p+'%';$('sPct').className=p===100?'good':'bad';$('nOut').textContent=n}
+function say(h){$('msg').innerHTML=h}
+function setLit(path,d){for(let i=1;i<path.length;i++){const k=K(path[i-1],path[i]);lit[k]=(lit[k]||0)+d;if(lit[k]<=0)delete lit[k];const e=document.querySelector(`.e[data-k="${k}"]`);e&&e.classList.toggle('lit',!!lit[k])}}
+
+function boom(x,y,label){const c=el('circle',{cx:x,cy:y,r:12,class:'boom'},$('fx'));setTimeout(()=>c.remove(),900);if(label){const t=el('text',{x,y:y-26,class:'boomt'},$('fx'));t.textContent=label;setTimeout(()=>t.remove(),1500)}}
+function send(s,t,user){const p=route(s,t);
+ if(!p){if(user)say(`<b>${nm(s)} can’t reach ${nm(t)}.</b> ${why()}`);return}
+ if(topo==='bus'){const live=pk.filter(q=>!q.done&&q.bus);if(live.length){const N=G.N[s];live.forEach(q=>{q.done=true;q.el.remove();setLit(q.path,-1);boom(+q.el.getAttribute('cx'),+q.el.getAttribute('cy'))});boom(N.x,N.y,'Collision');
+   say(`<b>Collision!</b> Two computers talked at once on the shared cable, so both messages were scrambled and lost. This is the bus’s biggest weakness.`);return}
+  devs().forEach(d=>{if(d!==s&&!dead.has(d)){const g=nodeEl[d];g.classList.remove('hear');void g.getBBox();g.classList.add('hear')}})}
+ const q={path:p,pts:p.map(id=>G.N[id]),seg:0,f:0,v:user?4:3,user,bus:topo==='bus',s,t,el:el('circle',{r:user?7:5,class:'pkt',cx:G.N[s].x,cy:G.N[s].y},$('pg'))};
+ setLit(p,1);pk.push(q)}
+function why(){if(busDown(cut))return 'The backbone is cut, so the whole bus is silent.';if(ringDown(cut,dead))return 'The circle is broken, so nothing can go all the way round.';return 'Every path between them is broken.'}
+function arrive(q){q.el.remove();setLit(q.path,-1);if(!q.user)return;const names=q.path.filter(id=>G.N[id].k!=='tap').map(nm),h=names.length-1;
+ $('sHop').textContent=h+(h===1?' hop':' hops');
+ let note='';if(topo==='bus')note=' Every other computer heard it too, and ignored it.';else if(topo==='ring'&&!dual&&h>1)note=' It had to pass through every computer in between, going one way round.';else if(topo==='mesh'&&h===1)note=' A direct cable, no middleman.';else if(topo==='mesh')note=' Its direct cable was cut, so it took a detour.';
+ say(`${names.join(' → ')} <b>arrived</b>.${note}`)}
+function tick(){for(const q of pk){if(q.done)continue;let A=q.pts[q.seg],B=q.pts[q.seg+1];q.f+=q.v/(Math.hypot(B.x-A.x,B.y-A.y)||1);
+  while(q.f>=1){q.f-=1;q.seg++;if(q.seg>=q.pts.length-1){q.done=true;break}}
+  if(q.done){arrive(q);continue}A=q.pts[q.seg];B=q.pts[q.seg+1];q.el.setAttribute('cx',A.x+(B.x-A.x)*q.f);q.el.setAttribute('cy',A.y+(B.y-A.y)*q.f)}
+ pk=pk.filter(q=>!q.done);
+ if(traffic&&!stress&&Math.random()<(topo==='bus'?.009:.016)){const D=devs().filter(d=>!dead.has(d));if(D.length>1){const s=D[Math.random()*D.length|0];let t=s;while(t===s)t=D[Math.random()*D.length|0];send(s,t,false)}}
+ requestAnimationFrame(tick)}
+
+function nodeClick(id){if(stress)return;const N=G.N[id];
+ if(mode==='break'){dead.has(id)?dead.delete(id):dead.add(id);sel=null;clearPk();draw();explain(id);return}
+ if(N.k!=='pc')return say('Pick a computer to send from. Switches only pass messages along.');
+ if(dead.has(id))return say(`${nm(id)} is broken. Repair it in Break things mode first.`);
+ if(!sel){sel=id;draw();return say(`${nm(id)} is ready. Now tap the computer to send to.`)}
+ if(sel===id){sel=null;draw();return say('Cancelled. Tap a computer to start again.')}
+ const s=sel;sel=null;draw();send(s,id,true)}
+function edgeClick(k){if(mode!=='break'||stress)return;cut.has(k)?cut.delete(k):cut.add(k);clearPk();draw();explain()}
+function clearPk(){pk.forEach(q=>{q.el.remove();q.done=true});pk=[];lit={}}
+function explain(id){const p=Math.round(pct()*100),N=id&&G.N[id],down=id&&dead.has(id);
+ if(topo==='bus'&&busDown(cut))return say('<b>Backbone cut.</b> With a terminator gone, signals echo back and the whole bus goes silent. 0% of conversations possible.');
+ if(ringDown(cut,dead))return say('<b>The circle is broken.</b> Messages can’t get all the way round, so the whole ring stops. Try turning on Dual ring.');
+ if(down&&id==='S')return say('<b>The switch failed.</b> Every computer is cut off. That is the star’s single point of failure.');
+ if(down&&id==='R')return say('<b>The root is down.</b> Each branch still works on its own, but branches can no longer reach each other.');
+ if(down&&N.k==='sw')return say(`<b>A switch failed.</b> Everything hanging off it is cut off. ${p}% of conversations still possible.`);
+ say(p===100?'Still 100% connected. The network found another way round.':`<b>${100-p}% of conversations are now impossible.</b> ${p}% still work.`)}
+
+function setTopo(t){topo=t;if(t==='mesh'&&n>10)n=10;G=GEN[t](n);cut.clear();dead.clear();sel=null;clearPk();$('sHop').textContent='–';
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('bDual').hidden=t!=='ring';
+ const I=INFO[t];$('side').innerHTML=`<h2>${I.name}</h2><p class="meta">${I.meta}</p><h3>How a message travels</h3><p>${I.how}</p><h3>Strengths</h3><ul class="good">${I.good.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Weaknesses</h3><ul class="bad">${I.bad.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Where you find it</h3><p>${I.used}</p><h3>Cables for ${n} computers</h3><p id="form">${I.f(n)}</p><div class="try"><strong>Try this:</strong> ${I.try}</div>`;
+ draw();say(mode==='send'?'Tap one computer, then another, to send a message.':'Tap a cable to cut it, or a computer or switch to break it. Tap again to repair.')}
+function resize(d){const m=topo==='mesh'?10:12;n=Math.max(3,Math.min(m,n+d));setTopo(topo)}
+function setMode(m){mode=m;sel=null;$('mSend').classList.toggle('on',m==='send');$('mBreak').classList.toggle('on',m==='break');draw();
+ say(m==='send'?'Tap one computer, then another, to send a message.':'Tap a cable to cut it, or a computer or switch to break it. Tap again to repair.')}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function stressTest(){if(stress)return;stress=true;$('bStress').disabled=true;cut.clear();dead.clear();sel=null;clearPk();draw();
+ const keys=G.E.map(e=>K(e[0],e[1])),sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ say('Cutting random cables one at a time until someone is cut off…');let k=0;
+ for(const c of sh(keys)){await wait(420);cut.add(c);k++;draw();if(pct()<1)break}
+ let sum=0;const T=300;for(let t=0;t<T;t++){const c=new Set();for(const x of sh(keys)){c.add(x);if(pct(c,new Set())<1)break}sum+=c.size}
+ const avg=(sum/T).toFixed(1);
+ say(`<b>Broke after ${k} of ${keys.length} cables.</b> Over ${T} random tests, a ${INFO[topo].name.toLowerCase()} of ${n} computers lost someone after ${avg} cuts on average.`);
+ stress=false;$('bStress').disabled=false}
+
+$('tabs').innerHTML=ORDER.map(t=>`<button data-t="${t}">${INFO[t].name}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!stress)setTopo(b.dataset.t)});
+$('mSend').onclick=()=>setMode('send');$('mBreak').onclick=()=>setMode('break');
+$('bTraffic').onclick=()=>{traffic=!traffic;$('bTraffic').classList.toggle('on',traffic)};
+$('bDual').onclick=()=>{dual=!dual;$('bDual').textContent='Dual ring: '+(dual?'on':'off');$('bDual').classList.toggle('on',dual);clearPk();draw();explain()};
+$('plus').onclick=()=>!stress&&resize(1);$('minus').onclick=()=>!stress&&resize(-1);
+$('bStress').onclick=stressTest;$('bRepair').onclick=()=>{if(stress)return;cut.clear();dead.clear();clearPk();draw();say('All cables and devices repaired.')};
+
+const CMP=[['Bus',x=>x+1],['Ring',x=>x],['Star',x=>x],['Tree',x=>x+Math.max(2,Math.ceil(x/3))],['Hybrid',x=>x+3],['Mesh',x=>x*(x-1)/2]];
+function bars(){const x=+$('cmpN').value;$('cmpOut').textContent=x;const v=CMP.map(([a,f])=>[a,f(x)]),m=Math.max(...v.map(r=>r[1]));
+ $('bars').innerHTML=v.map(([a,c])=>`<div class="row${a==='Mesh'?' mesh':''}"><span>${a}</span><div class="tr"><div class="fl" style="width:${Math.max(1,c/m*100)}%"></div></div><b>${c}</b></div>`).join('')}
+$('cmpN').addEventListener('input',bars);bars();
+
+const Q=[
+['The central switch in a star network breaks. What happens?',['Only one computer goes offline','Every computer is cut off','Nothing, traffic reroutes'],1,'Everything goes through the centre, so losing it cuts off everyone.'],
+['How many cables does a full mesh of 6 computers need?',['6','12','15','30'],2,'6 × 5 ÷ 2 = 15. Every pair gets its own cable.'],
+['Why do messages collide on a bus?',['Everyone shares one cable, so two senders overlap','The cable is too long','Computers have no addresses'],0,'One shared road means only one message at a time.'],
+['A campus has a core switch, a switch per building and one per floor. Which topology is that?',['Ring','Tree','Mesh','Bus'],1,'Stars stacked in levels: that is a tree.']];
+$('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p>${q[0]}</p>${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}<div class="ex"></div></div>`).join('');
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.q'),q=Q[+box.dataset.i],j=+b.dataset.j;
+ box.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));
+ b.classList.add(j===q[2]?'right':'wrong');box.querySelector('.ex').textContent=(j===q[2]?'Correct. ':'Not quite. ')+q[3]});
+
+setTopo('bus');requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
